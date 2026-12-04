@@ -157,3 +157,17 @@ GITHUB_TOKEN="$(gh auth token)" updatecli pipeline apply
 - The changes will be done in your currently checked out copy which allows local diffing & manual commit.
 - Ignore the warnings caused by the matrix sharding, ideally these would somehow be skipped or silenced
 since it's a false positive due to our use of vanilla images.
+
+## PPA publishing authentication
+
+The publish workflow uses a private GitHub App owned by the `kanidm` organization.
+It is only installed on `kanidm/kanidm_ppa` with repository **Contents: Read and write**.
+In `kanidm/kanidm_ppa_automation`, set the Actions variable `PPA_APP_CLIENT_ID`
+to the App's Client ID and the Actions secret `PPA_APP_PRIVATE_KEY` to its PEM
+private key. Set both before merging the workflow change.
+
+A publish run on `main` mints a short-lived installation token scoped to the
+destination repository. The existing publish step replaces the destination's
+`main` branch history; verify its rules permit the App to perform that push.
+The PPA signing key is unchanged. Confirm that the new signed index is served
+from the Pages site before retiring the old `DEPLOY_PAT`.

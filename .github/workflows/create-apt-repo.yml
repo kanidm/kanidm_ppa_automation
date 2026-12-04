@@ -185,6 +185,16 @@ jobs:
           gpg_private_key: ${{ secrets.GPG_PRIVATE_KEY }}
           passphrase: ${{ secrets.PASSPHRASE }}
           git_commit_gpgsign: true
+      - name: Create PPA publishing token
+        if: github.ref == 'refs/heads/main'
+        id: ppa-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.PPA_APP_CLIENT_ID }}
+          private-key: ${{ secrets.PPA_APP_PRIVATE_KEY }}
+          owner: kanidm
+          repositories: kanidm_ppa
+          permission-contents: write
       - name: Publish to PPA
         uses: crazy-max/ghaction-github-pages@1d6ee9b181a81033a16bd707a1401afa978daab4 # v5.0.0
         if: github.ref == 'refs/heads/main'
@@ -195,4 +205,4 @@ jobs:
           build_dir: snapshot
           allow_empty_commit: false
         env:
-          GH_PAT: ${{ secrets.DEPLOY_PAT }}
+          GITHUB_TOKEN: ${{ steps.ppa-token.outputs.token }}
