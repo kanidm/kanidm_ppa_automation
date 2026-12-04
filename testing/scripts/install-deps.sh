@@ -13,4 +13,4 @@ case $(uname -m) in
     ;;
 esac
 
-sudo apt install cloud-image-utils "$qemu_system"
+sudo apt install pv cloud-image-utils "$qemu_system"

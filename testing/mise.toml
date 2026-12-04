@@ -11,7 +11,7 @@ SSH_PUBLICKEY = { required = "copy mise.local.toml.example to mise.local.toml an
 OLDSTABLE_VERSION = '''{{ exec(
   cache_key='kanidm_oldstable_version',
   cache_duration='1d',
-  command="awk 'match($0, /ref: v*([0-9]+\\.[0-9]+)/, a) {printf a[1];exit}' ../.github/workflows/create-apt-repo.yml")}}'''
+  command="grep -oE -m1 '[0-9]+\\.[0-9]+\\.[0-9]+' ../.github/workflows/create-apt-repo.yml")}}'''
 
 # This template sets the basis for all test cases, which extend their unique env on top
 [task_templates."testcase"]
@@ -93,12 +93,16 @@ env = { CATEGORY = "stable", IDM_URI = "local", KANIDM_VERSION = "{{env.OLDSTABL
 # A somewhat opinionated way of bulk running test_all that's proven reliable.
 [tasks.test_loop]
 description = "Run test_now in a loop, moving to the next case on success"
+usage = '''
+flag "--boot_timeout <seconds>" help="Seconds to wait for test case boot" default="120"
+flag "--retry_timeout <seconds>" help="Seconds to wait until retry if boot was slower than expected" default="60"
+'''
 run = '''
 #!/bin/zsh
 function prog(){ while true; do echo -n .; sleep 1; done | pv -s "$1" -S -F "%t %p" > /dev/null }
 
 while [[ $? -eq 0 ]]; do
-  mise run --skip-tools test_now && ( kill $(pgrep -f "./test_payload.sh") ; prog 120 ) || prog 60
+  mise run --skip-tools test_now && ( kill $(pgrep -f "./test_payload.sh") ; prog "${usage_boot_timeout?}" ) || prog "${usage_retry_timeout?}"
 done
 '''
 
