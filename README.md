@@ -162,9 +162,11 @@ since it's a false positive due to our use of vanilla images.
 
 The publish workflow uses a private GitHub App owned by the `kanidm` organization.
 It is only installed on `kanidm/kanidm_ppa` with repository **Contents: Read and write**.
-In `kanidm/kanidm_ppa_automation`, set the Actions variable `PPA_APP_CLIENT_ID`
-to the App's Client ID and the Actions secret `PPA_APP_PRIVATE_KEY` to its PEM
-private key. Set both before merging the workflow change.
+In `kanidm/kanidm_ppa_automation`, set both repository Actions secrets before
+merging the workflow change:
+
+- `PPA_APP_CLIENT_ID`: the App's Client ID (not the App ID).
+- `PPA_APP_PRIVATE_KEY`: the complete PEM private key, including its header and footer.
 
 A publish run on `main` mints a short-lived installation token scoped to the
 destination repository. The existing publish step replaces the destination's
