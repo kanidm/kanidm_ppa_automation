@@ -157,6 +157,10 @@ cargo metadata \
     --filter-platform "$target" \
     >"$metadata_path"
 
+# Work around a missed SSH example update to bolster default security
+# This can be dropped once the upstream example has been fixed
+sed -i '/AuthorizedKeysCommand/s/%u/%U/' examples/sshd-config.conf
+
 for rust_package in \
     daemon \
     kanidm_unix_int \
