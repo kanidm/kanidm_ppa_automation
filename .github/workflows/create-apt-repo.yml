@@ -23,7 +23,7 @@ jobs:
           - name: stable
             ref: 1.11.0  # Exceptional release from branch head
           - name: stable
-            ref: v1.12.3
+            ref: v1.12.4
         os:
           # We support stable, oldstable & latest interim releases where available.
           # - For Debian this means `stable` & `oldstable`

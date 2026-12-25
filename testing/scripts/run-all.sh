@@ -37,6 +37,7 @@ if [[ "$(readlink -f "$PWD")" != "$TEST_ROOT" ]]; then
   cd "$TEST_ROOT"
 fi
 
+
 # shellcheck source=../lib/log.sh
 source lib/log.sh
 # shellcheck source=../lib/targets.sh
@@ -114,7 +115,15 @@ if [[ "$USE_LIVE" == "false" && "$USE_DEBDIR" == "false" ]]; then
     exit 1
   fi
   scripts/run-mirror.sh kanidm_ppa_snapshot.zip &
-  sleep 2s # A bit of time for the unzip before we try to use the mirror
+fi
+
+if [[ "$KANIDM_VERSION" == '%oldstable%' ]]; then
+  if [[ -z "$OLDSTABLE_VERSION" ]]; then
+     log "$RED" "Auto-resolving oldstable Kanidm version"
+    OLDSTABLE_VERSION="$(grep -oE -m1 "[0-9]+\.[0-9]+\.[0-9]+" ../.github/workflows/create-apt-repo.yml)"
+  fi
+  export KANIDM_VERSION="${OLDSTABLE_VERSION?"Unable to determine oldstable version, this is most likely a bug!"}"
+  log "$GREEN" "Oldstable resolved to: $KANIDM_VERSION"
 fi
 
 modestring="mirror snapshot, version: ${KANIDM_VERSION}/${CATEGORY}"
@@ -126,6 +135,10 @@ trap cleanup EXIT
 
 # Ensure the right VM images are present
 get_images "${targets[@]}"
+
+# Waste a bit of time to ensure the mirror is finished unzipping before we try to use it.
+# It's a one time penalty so fine to be a bit longer, and crucial for slower test rigs.
+sleep 10s
 
 for target in "${targets[@]}"; do
   TEST_ID="${MISE_TASK_NAME}/${target}/${CPUARCH}"

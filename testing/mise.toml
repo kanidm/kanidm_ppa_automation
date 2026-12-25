@@ -6,12 +6,6 @@ experimental = true # Required for now for task_templates
 [env]
 IDM_URI = { required = "copy mise.local.toml.example to mise.local.toml and configure it" }
 SSH_PUBLICKEY = { required = "copy mise.local.toml.example to mise.local.toml and configure it" }
-# This monstrosity grabs the first version ref mentioned in the workflow definition.
-# It assumes the old stable is mentioned first.
-OLDSTABLE_VERSION = '''{{ exec(
-  cache_key='kanidm_oldstable_version',
-  cache_duration='1d',
-  command="grep -oE -m1 '[0-9]+\\.[0-9]+\\.[0-9]+' ../.github/workflows/create-apt-repo.yml")}}'''
 
 # This template sets the basis for all test cases, which extend their unique env on top
 [task_templates."testcase"]
@@ -70,23 +64,23 @@ env = { CATEGORY = "stable", IDM_URI = "local" }
 
 [tasks."testcase:2e:oldstable-upgrade:ext"]
 extends = "testcase"
-env = { CATEGORY = "stable", KANIDM_VERSION = "{{env.OLDSTABLE_VERSION}}", KANIDM_UPGRADE = "true" }
+env = { CATEGORY = "stable", KANIDM_VERSION = "%oldstable%", KANIDM_UPGRADE = "true" }
 
 [tasks."testcase:2d:oldstable-upgrade:dirtyext"]
 extends = "testcase"
-env = { CATEGORY = "stable", KANIDM_VERSION = "{{env.OLDSTABLE_VERSION}}", KANIDM_UPGRADE = "dirty" }
+env = { CATEGORY = "stable", KANIDM_VERSION = "%oldstable%", KANIDM_UPGRADE = "dirty" }
 
 [tasks."testcase:2s:oldstable-upgrade:self"]
 extends = "testcase"
-env = { CATEGORY = "stable", IDM_URI = "local", KANIDM_VERSION = "{{env.OLDSTABLE_VERSION}}", KANIDM_UPGRADE = "true" }
+env = { CATEGORY = "stable", IDM_URI = "local", KANIDM_VERSION = "%oldstable%", KANIDM_UPGRADE = "true" }
 
 [tasks."testcase:4e:oldstable:ext"]
 extends = "testcase"
-env = { CATEGORY = "stable", KANIDM_VERSION = "{{env.OLDSTABLE_VERSION}}" }
+env = { CATEGORY = "stable", KANIDM_VERSION = "%oldstable%" }
 
 [tasks."testcase:4s:oldstable:self"]
 extends = "testcase"
-env = { CATEGORY = "stable", IDM_URI = "local", KANIDM_VERSION = "{{env.OLDSTABLE_VERSION}}" }
+env = { CATEGORY = "stable", IDM_URI = "local", KANIDM_VERSION = "%oldstable%" }
 
 # Test cases end
 
